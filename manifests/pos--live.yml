@@ -28,3 +28,70 @@ versions:
     matchers:
       - matcher_type: default
         severity: green
+  "1.13.4":
+    released_at: 2026-04-14T12:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.14.12":
+    released_at: 2026-04-30T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.15.6":
+    released_at: 2026-05-11T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.16.5":
+    released_at: 2026-05-25T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+        severity: green
+  "1.17.9":
+    released_at: 2026-06-15T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.19.9":
+    released_at: 2026-07-21T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+      - matcher_type: location_hash
+        matcher_value: 13b7f02615886a40ed96ac797b5dc846302e27c86661d883d90e3ff0f9314ce3
+        severity: yellow
+      - matcher_type: location_hash
+        matcher_value: 63c4594e0bf01796c4cc4db48e671316ca2804967e30fb190232ca0e2cc850d2
+        severity: yellow
+  "1.20.8":
+    released_at: 2026-08-03T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.21.8":
+    released_at: 2026-09-02T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.23.5":
+    released_at: 2026-09-28T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.24.13":
+    released_at: 2026-10-26T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.25.10":
+    released_at: 2026-11-16T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
+  "1.26.2":
+    released_at: 2026-11-24T08:00:00Z
+    matchers:
+      - matcher_type: default
+        severity: green
