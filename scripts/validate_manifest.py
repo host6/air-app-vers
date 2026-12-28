@@ -50,19 +50,25 @@ class UniqueKeyLoader(yaml.SafeLoader):
     The POS parser rejects the whole manifest if any mapping has a duplicate key.
     """
 
-    def construct_mapping(self, node, deep=False):
+    def compose_mapping_node(self, anchor):
+        # Check here, because construction merges "<<" sources into the mapping,
+        # which hides their duplicates and makes legal overrides look like duplicates
+        node = super().compose_mapping_node(anchor)
         seen_keys = set()
         for key_node, _ in node.value:
             # The base loader rejects list and mapping keys as unhashable
             if not isinstance(key_node, yaml.ScalarNode):
                 continue
-            key = (key_node.tag, key_node.value)
+            if key_node.tag == 'tag:yaml.org,2002:merge':
+                key = key_node.value  # A merge key has no constructor
+            else:
+                key = self.construct_object(key_node)
             if key in seen_keys:
                 raise yaml.constructor.ConstructorError(
                     "while constructing a mapping", node.start_mark,
                     f"found duplicate key '{key_node.value}'", key_node.start_mark)
             seen_keys.add(key)
-        return super().construct_mapping(node, deep=deep)
+        return node
 
 
 def validate_semver(version):

@@ -123,6 +123,54 @@ class TestValidateManifest(unittest.TestCase):
                 'expected_errors': ["found duplicate key 'severity'", 'line 8,'],
             },
             {
+                'name': 'duplicate_key_with_different_spelling',
+                'content': """
+                    extra:
+                      true: first
+                      True: second
+                    versions:
+                      "1.0.0":
+                        released_at: 2026-01-10T09:00:00Z
+                        matchers:
+                          - matcher_type: default
+                            severity: green
+                """,
+                'expected_errors': ["found duplicate key 'True'", 'line 4,'],
+            },
+            {
+                'name': 'duplicate_key_in_merge_source',
+                'content': """
+                    versions:
+                      "1.0.0":
+                        released_at: 2026-01-10T09:00:00Z
+                        matchers:
+                          - <<:
+                              matcher_type: default
+                              severity: green
+                              severity: red
+                """,
+                'expected_errors': ["found duplicate key 'severity'", 'line 9,'],
+            },
+            {
+                # "green" is merged into "first" before it is constructed itself
+                'name': 'valid_override_of_merged_key',
+                'content': """
+                    extra:
+                      first:
+                        <<: &green
+                          <<: {severity: red}
+                          severity: green
+                      second: *green
+                    versions:
+                      "1.0.0":
+                        released_at: 2026-01-10T09:00:00Z
+                        matchers:
+                          - <<: *green
+                            matcher_type: default
+                """,
+                'expected_errors': [],
+            },
+            {
                 'name': 'invalid_yaml',
                 'content': """
                     versions:
