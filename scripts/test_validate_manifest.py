@@ -93,7 +93,7 @@ class TestValidateManifest(unittest.TestCase):
                 'expected_errors': [],
             },
             {
-                'name': 'duplicate_versions_yaml_overwrites',
+                'name': 'duplicate_version_key',
                 'content': """
                     versions:
                       "1.0.0":
@@ -107,7 +107,20 @@ class TestValidateManifest(unittest.TestCase):
                           - matcher_type: default
                             severity: green
                 """,
-                'expected_errors': [],
+                'expected_errors': ["found duplicate key '1.0.0'", 'line 8,'],
+            },
+            {
+                'name': 'duplicate_matcher_field_with_same_value',
+                'content': """
+                    versions:
+                      "1.0.0":
+                        released_at: 2026-01-10T09:00:00Z
+                        matchers:
+                          - matcher_type: default
+                            severity: green
+                            severity: green
+                """,
+                'expected_errors': ["found duplicate key 'severity'", 'line 8,'],
             },
             {
                 'name': 'invalid_yaml',

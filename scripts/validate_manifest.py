@@ -4,6 +4,7 @@ Manifest file validation functions.
 
 Validation checks for manifests:
 - YAML syntax is valid
+- No duplicate keys in any mapping
 - Semantic versioning format
 - Versions in ascending order
 - Severity values in allowed set (green, yellow, red)
@@ -41,6 +42,27 @@ VALID_COUNTRIES = {
     'DK', 'FI', 'IE', 'PT', 'GR', 'LU', 'EE', 'LV', 'LT', 'CY',
     'MT', 'IS'
 }
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """Safe YAML loader that rejects duplicate keys instead of keeping the last one.
+
+    The POS parser rejects the whole manifest if any mapping has a duplicate key.
+    """
+
+    def construct_mapping(self, node, deep=False):
+        seen_keys = set()
+        for key_node, _ in node.value:
+            # The base loader rejects list and mapping keys as unhashable
+            if not isinstance(key_node, yaml.ScalarNode):
+                continue
+            key = (key_node.tag, key_node.value)
+            if key in seen_keys:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping", node.start_mark,
+                    f"found duplicate key '{key_node.value}'", key_node.start_mark)
+            seen_keys.add(key)
+        return super().construct_mapping(node, deep=deep)
 
 
 def validate_semver(version):
@@ -100,7 +122,7 @@ def validate_manifest(filepath):
 
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
-            data = yaml.safe_load(f)
+            data = yaml.load(f, Loader=UniqueKeyLoader)
     except yaml.YAMLError as e:
         return [f"YAML syntax error: {e}"]
     except Exception as e:
